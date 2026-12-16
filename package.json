@@ -1,0 +1,31 @@
+{
+  "name": "homebridge-internet-monitor",
+  "version": "1.0.0",
+  "description": "Local HomeKit status sensors for monitoring internet, DNS, and WAN gateway connectivity.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "engines": {
+    "node": ">=20.0.0",
+    "homebridge": ">=1.8.0"
+  },
+  "keywords": [
+    "homebridge-plugin",
+    "homekit",
+    "internet-monitor",
+    "network-monitor"
+  ],
+  "author": "Larry Koenders",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/larry0987/homebridge-internet-monitor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/larry0987/homebridge-internet-monitor/issues"
+  },
+  "homepage": "https://github.com/larry0987/homebridge-internet-monitor#readme",
+  "scripts": {
+    "lint": "node --check index.js",
+    "test": "node --test"
+  }
+}
