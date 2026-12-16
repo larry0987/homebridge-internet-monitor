@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "Local HomeKit status sensors for monitoring internet, DNS, and WAN gateway connectivity.",
   "main": "index.js",
-  "types": "index.d.ts",
   "engines": {
     "node": ">=20.0.0",
     "homebridge": ">=1.8.0"
@@ -27,5 +26,14 @@
   "scripts": {
     "lint": "node --check index.js",
     "test": "node --test"
-  }
+  },
+  "peerDependencies": {
+    "homebridge": ">=1.8.0"
+  },
+  "files": [
+    "index.js",
+    "config.schema.json",
+    "README.md",
+    "LICENSE"
+  ]
 }
