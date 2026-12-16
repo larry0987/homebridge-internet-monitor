@@ -1,0 +1,73 @@
+{
+  "pluginAlias": "homebridge-internet-monitor",
+  "pluginType": "platform",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "default": "InternetMonitor"
+      },
+      "intervalSeconds": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 3600,
+        "default": 30,
+        "description": "Seconds between connectivity checks."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 30000,
+        "default": 5000,
+        "description": "Timeout for each network check in milliseconds."
+      },
+      "failureThreshold": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 2,
+        "description": "Consecutive failed checks before marking a sensor unreachable."
+      },
+      "recoveryThreshold": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 1,
+        "description": "Consecutive successful checks before marking a sensor reachable."
+      },
+      "internetTargets": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": "HTTPS URLs used to verify internet access. At least one successful target means online."
+      },
+      "dnsHostname": {
+        "type": "string",
+        "default": "example.com",
+        "description": "Hostname used for DNS resolution checks."
+      },
+      "gatewayHost": {
+        "type": "string",
+        "description": "Optional local WAN gateway IP/hostname to ping, such as your modem or router WAN next-hop."
+      },
+      "internetName": {
+        "type": "string",
+        "default": "Internet Connection"
+      },
+      "dnsName": {
+        "type": "string",
+        "default": "DNS Resolution"
+      },
+      "gatewayName": {
+        "type": "string",
+        "default": "WAN Gateway"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  }
+}
