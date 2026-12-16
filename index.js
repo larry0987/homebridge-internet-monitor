@@ -1,6 +1,5 @@
 'use strict';
 
-const { randomUUID } = require('node:crypto');
 const dns = require('node:dns').promises;
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
@@ -214,3 +213,6 @@ function timeoutReject(ms, message) {
     timer.unref?.();
   });
 }
+
+module.exports.InternetMonitorPlatform = InternetMonitorPlatform;
+module.exports.helpers = { normalizeTargets, clampNumber, clampInteger };
