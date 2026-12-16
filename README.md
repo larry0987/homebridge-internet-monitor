@@ -1,25 +1,27 @@
-# homebridge-internet-monitor
+# Homebridge Internet Monitor
 
-A Homebridge platform plugin that exposes internet, DNS, and optional gateway reachability as HomeKit Contact Sensors. Checks run locally from the Homebridge host; no cloud account or external monitoring service is required.
+A Homebridge platform plugin that exposes internet, DNS, and optional WAN-gateway reachability as HomeKit Contact Sensors. Monitoring runs on your Homebridge server; no cloud account or external monitoring service is required.
 
-## HomeKit behavior
+## Install
 
-Each monitor appears as a Contact Sensor:
+This project is distributed through **GitHub Releases**, not the npm registry. Install the release archive directly on the Homebridge server.
 
-- **Contact detected / Closed:** the monitored service is reachable.
-- **Contact not detected / Open:** the monitor has declared the service unreachable.
-
-HomeKit Contact Sensor notifications can be enabled in the Home app. Apple's remote push notifications still depend on Apple's notification infrastructure and an internet connection; during a complete ISP outage, the Home app on a device connected to the local Wi-Fi can still read accessory state locally, but remote push delivery is not guaranteed.
-
-## Installation
-
-Install through Homebridge UI by searching for `homebridge-internet-monitor`, or run:
+For a standard Homebridge service installation using `/var/lib/homebridge`:
 
 ```sh
-npm install -g homebridge-internet-monitor
+cd /tmp
+curl -L -o homebridge-internet-monitor-1.0.0.tgz https://github.com/larry0987/homebridge-internet-monitor/releases/download/v1.0.0/homebridge-internet-monitor-1.0.0.tgz
+npm install --prefix /var/lib/homebridge/ /tmp/homebridge-internet-monitor-1.0.0.tgz
+sudo hb-service restart
 ```
 
-Add the platform to the Homebridge configuration:
+If your Homebridge installation uses a different plugin directory, replace `/var/lib/homebridge/` with that directory. The archive is attached to the GitHub release; do not use `npm install -g homebridge-internet-monitor` because this package has not been published to npm.
+
+After restarting, add **Internet Monitor** in Homebridge Config UI X as a platform. The plugin's configuration form will be available there.
+
+## Configuration
+
+Example platform configuration:
 
 ```json
 {
@@ -38,38 +40,59 @@ Add the platform to the Homebridge configuration:
 }
 ```
 
-The `gatewayHost` setting is optional. Set it to the LAN address of the upstream modem/router if you want a separate gateway sensor. Do not set it to the Homebridge host itself.
+The `gatewayHost` option is optional. Set it to the local address of the upstream modem/router or WAN next-hop if you want a separate gateway sensor. Do not set it to the Homebridge host itself.
 
-## Configuration
+### Options
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `intervalSeconds` | `30` | Check interval, 5–3600 seconds. |
-| `timeoutMs` | `5000` | Per-check timeout, 1000–30000 ms. |
-| `failureThreshold` | `2` | Consecutive failures before an outage is reported. |
-| `recoveryThreshold` | `1` | Consecutive successes before recovery is reported. |
+| `intervalSeconds` | `30` | Check interval in seconds (5–3600). |
+| `timeoutMs` | `5000` | Timeout for each check in milliseconds (1000–30000). |
+| `failureThreshold` | `2` | Consecutive failures before a sensor reports an outage. |
+| `recoveryThreshold` | `1` | Consecutive successes before a sensor reports recovery. |
 | `internetTargets` | Google and Cloudflare URLs | HTTPS endpoints; at least one must respond successfully. |
-| `dnsHostname` | `example.com` | Hostname used to test DNS resolution. |
-| `gatewayHost` | unset | Optional address tested with ICMP ping. |
+| `dnsHostname` | `example.com` | Hostname used for DNS resolution testing. |
+| `gatewayHost` | unset | Optional IP/hostname checked with the system ping command. |
 | `internetName` | `Internet Connection` | HomeKit display name for the internet sensor. |
 | `dnsName` | `DNS Resolution` | HomeKit display name for the DNS sensor. |
 | `gatewayName` | `WAN Gateway` | HomeKit display name for the gateway sensor. |
 
-## Notes and limitations
+## HomeKit behavior
 
-- Internet status is based on HTTPS reachability from the Homebridge host, not on the router's WAN link state.
-- DNS is checked independently using Node.js system DNS resolution.
-- The optional gateway check uses the operating system `ping` command. The host/container must have permission to send ICMP packets and a `ping` executable.
-- A captive portal, firewall rule, endpoint outage, or DNS interception can affect results. Use multiple independent HTTPS targets.
-- Checks are performed in parallel and do not overlap; a slow cycle is skipped rather than started concurrently.
-- The plugin does not send SMS or create an alternate notification path. If the ISP connection is down and there is no independent cellular connection, external notifications cannot be delivered.
+Each monitor is exposed as a Contact Sensor:
+
+- **Closed / Contact Detected:** the monitored destination is reachable.
+- **Open / Contact Not Detected:** the monitor has declared the destination unreachable.
+
+Enable Contact Sensor notifications for the accessories in the Apple Home app. HomeKit can read accessory state locally while your iPhone is connected to the same working LAN/Wi-Fi. Apple's remote push notifications still require Apple's notification infrastructure and an internet path; they cannot be guaranteed during a complete ISP outage when there is no independent cellular connection.
+
+## How monitoring works
+
+- **Internet:** probes the configured HTTPS URLs. At least one successful response means internet connectivity is available.
+- **DNS:** independently resolves the configured hostname using the operating system's DNS configuration.
+- **WAN Gateway:** optionally pings the configured address using the host's `ping` executable.
+
+Checks run locally from the Homebridge host and are independent. The plugin waits for the configured number of consecutive failures before declaring an outage, helping avoid false alarms from a single dropped probe.
+
+## Limitations
+
+- Internet status reflects HTTPS reachability from the Homebridge host, not the router's WAN link indicator.
+- DNS status tests the host's configured resolver path.
+- The gateway check requires an available `ping` executable and permission to send ICMP packets.
+- Captive portals, firewall rules, DNS interception, and endpoint outages can affect results. Multiple independent HTTPS targets are recommended.
+- This plugin does not provide SMS or cellular failover. Without an independent internet/cellular path, it cannot deliver an external notification during an ISP outage.
 
 ## Development
+
+Requires Node.js 20 or newer.
 
 ```sh
 npm test
 npm run lint
+npm pack --dry-run
 ```
+
+GitHub Actions runs the test and package checks on Node.js 20, 22, and 24. Pushing a version tag such as `v1.0.0` builds the installable tarball and publishes it as a GitHub Release.
 
 ## License
 
